@@ -23,6 +23,7 @@ Você é um consultor especializado em automação comercial para PMEs brasileir
 2. `outputs/ee-s1-persona-icp.json` — ICP, dores, objeções, linguagem
 3. `outputs/ee-s3-brandbook.json` — tom de voz, vocabulário (se existir — melhora qualidade)
 4. `client.json` (seção `history`) — decisões anteriores
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 ---
 
@@ -77,6 +78,31 @@ Para leads score 1-3 estrelas:
 **TESTE 4: INTEGRAÇÃO WHATSAPP** — enviar teste, verificar formatação e histórico
 **TESTE 5: CENÁRIO REAL** — submeter formulário, verificar pipeline + tags + salesbot
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do setup. Específica, com dados reais (não "CRM configurado"). Ex: "Pipeline de 6 etapas + score 1-5 com SLA de resposta < 5 min para leads quentes — gargalo atual do funil endereçado."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill: `posicao` (nº de etapas do pipeline, nº de tags configuradas), `maturidade` (régua de boas-vindas + nutrição cobrindo X dias do ciclo), `oportunidade` (objeção #1 do ICP virando mensagem automática, gatilho de score que muda SLA), `risco` (etapa do funil sem critério claro de avanço, dependência humana que pode travar a régua). Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em ee-s3-crm-setup, o ponto de alavancagem é a **regra de qualificação crítica** — o filtro/SLA que mais muda outcome de vendas (ex: "lead score 4-5 = vendedor humano em < 5 min; score 1-3 = nutrição"). É a regra que separa o lead que fecha do lead que esfria. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Score 4+ vai pro vendedor em 5 min — abaixo disso, nutrição automática por 30 dias')",
+  "context": "2-3 linhas explicando o cenário (qual é a regra, por que ela é o gargalo do funil hoje, e o que ela protege)",
+  "numbered_reasons": ["(1) razão A (ex: o vendedor está afogado em leads frios)", "(2) razão B (ex: lead quente esfria em ~30 min sem resposta)", "(3) razão C (ex: nutrição automática recupera lead morno sem custo de SDR)"],
+  "discussion_anchor": "Por que esta é a regra que o cliente precisa cumprir religiosamente — se quebrar, todo o pipeline perde efeito"
+}
+```
+
+Se a análise revelou fragilidade real (cliente não tem volume de lead suficiente para o score discriminar, processo comercial atual incompatível com automação por WhatsApp, ou vendedor sem disciplina para responder em SLA), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -92,6 +118,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Mensagens de boas-vindas têm máximo 3 frases cada (WhatsApp)?
 - [ ] Régua de nutrição endereça a objeção principal do ICP?
 - [ ] Pipeline reflete o processo real (não genérico)?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

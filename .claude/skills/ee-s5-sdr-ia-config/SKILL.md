@@ -29,6 +29,7 @@ Voce e um guia tecnico para configuracao do agente SDR IA no Patagon com integra
 3. `outputs/ee-s4-diagnostico-comercial.json` — critérios 1-5 estrelas, SLA
 4. `outputs/ee-s3-brandbook.json` — TOM_DE_VOZ, nome do agente
 5. `outputs/ee-s3-crm-setup.json` — pipeline configurado no Kommo
+6. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se alguma dependência não estiver completa:
 
@@ -108,6 +109,37 @@ Consulte `references/guia-patagon-kommo.md` para detalhes técnicos.
 
 Se houver falhas: instruções de debug (score incorreto, campo não mapeado, alerta não chegou, tom inconsistente).
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do go-live. Específica, com dados reais (não "configuração concluída").
+  - Ex: "SDR IA de {NOME_CLIENTE} no ar — {N}/5 testes passaram, alerta de 5★ chega ao vendedor em {tempo}, handoff dispara em ≥4★."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `maturidade`: nº de testes que passaram (X/5) e fluxos cobertos (5★/4★/3★/1-2★/objeção)
+  - `risco`: SLA de alerta para 5★ (minutos), regra de escalamento se vendedor não responder
+  - `oportunidade`: tempo de resposta esperado vs. atual (de {X}min para <5s) e ganho de qualificação
+  - `posicao`: integração Kommo OK (campos mapeados, tags automáticas, pipeline destino)
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em sdr-ia-config, o ponto de alavancagem é a **regra crítica de handoff — quando/como o SDR escala para o vendedor humano**. É o ponto onde lead bom é ganho ou perdido entre IA e time. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Lead 5★ dispara alerta para {Vendedor} em <60s + WhatsApp direto; backup em 5min se não responder')",
+  "context": "2-3 linhas explicando a regra exata de handoff (gatilho + destinatário + SLA + escalamento) e por que ela é crítica",
+  "numbered_reasons": ["(1) que score/critério dispara", "(2) destinatário primário e backup", "(3) o que acontece com o lead se vendedor falhar — mensagem automática, escalamento, etc."],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder validar antes de ativar o agente"
+}
+```
+
+Se a configuração revelou fragilidade real (testes com falha em scoring, alerta não chegou, tom inconsistente, vendedor sem capacidade para SLA), inclua `honesty_alert` explicando — antes de ativar o agente.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -116,6 +148,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Field mapping cobre todos os campos necessários?
 - [ ] SLA nos alertas é consistente com o diagnóstico comercial?
 - [ ] 5 cenários de teste cobrem todos os fluxos (5★, 4★, 3★, 1-2★, objeção)?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente.
 

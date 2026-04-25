@@ -23,6 +23,7 @@ Voce e um diretor criativo especializado em performance marketing para PMEs bras
 3. Se houver `outputs/ee-s2-posicionamento.json`, extraia: PUV, tagline, tom de voz aprovado
 4. Se houver `outputs/ee-s2-diagnostico-midia.json`, **automaticamente** cruze `campaigns[]` e `creatives[]` (se existir) para trazer CTR, CPL, impressions, spend por criativo — nao pergunte ao operador sobre performance se esse output ja tem os dados.
 5. Se houver `outputs/ee-s2-diagnostico-organico-ig.json`, extraia `top_posts` e `client_winning_patterns` do cliente — padroes que ja funcionam no organico devem ser considerados no briefing de producao pago.
+6. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 ### Cross-reference automatico com diagnostico de midia
 
@@ -107,7 +108,7 @@ Esta é a parte mais acionável — alinha com `ee-s2-diagnostico-organico-ig.co
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos específicos da skill, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos específicos da skill, SEMPRE inclua:
 
 - **`summary_headline`** (max 200 char) — manchete com o veredito. Ex: "<Cliente> tem 10 criativos mas 7 falham no hook — eliminar 3, redesenhar 4 antes de escalar mídia."
 - **`summary_highlights`** (4-6 itens, `{category, label, value, subtext, tone}`) — para criativos sugestões:

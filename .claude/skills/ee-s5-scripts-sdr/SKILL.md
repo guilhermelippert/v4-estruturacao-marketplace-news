@@ -29,6 +29,7 @@ Voce e um especialista em scripts de vendas conversacionais para WhatsApp. Vai c
 3. `outputs/ee-s4-diagnostico-comercial.json` — criterios 1-5 estrelas, objecoes mapeadas, SLA
 4. `outputs/ee-s3-brandbook.json` — TOM_DE_VOZ, personalidade, vocabulario, palavras proibidas
 5. `outputs/ee-s4-cliente-oculto.json` — se existir, pontos criticos identificados
+6. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Confirme com o operador:
 
@@ -98,6 +99,37 @@ Para CADA objeção do diagnóstico:
 
 **REGRA:** A transição NUNCA revela que é IA. Natural como atendente passando para especialista.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com a aposta central dos scripts. Específica, com dados reais (não "scripts criados").
+  - Ex: "SDR IA de {NOME_CLIENTE} qualifica em {N} perguntas via {tom-chave}, com {objection-killer} para a objeção #1 ({objeção concreta})."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `posicao`: tom escolhido + nome do agente SDR
+  - `oportunidade`: nº de objeções tratadas vs. mapeadas no diagnóstico, % de cobertura
+  - `risco`: regra de escalamento (limite de objeções repetidas, gatilhos para humano)
+  - `janela`: SLA implícito nos follow-ups (1h / 24h / 3d) e regra de follow-up para 5★
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em scripts-sdr, o ponto de alavancagem é o **script-chave** — geralmente o "objection killer" da objeção mais frequente OU a pergunta de qualificação que mais filtra lead bom de ruim. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'A pergunta #2 (\"quando você precisa começar?\") sozinha separa 5★ de 3★ — é o filtro mais importante')",
+  "context": "2-3 linhas explicando por que esse script é o mais alavancado e o que ele resolve",
+  "numbered_reasons": ["(1) qual objeção/critério ele resolve", "(2) impacto: % de leads filtrados ou objeções neutralizadas", "(3) por que esta formulação específica funciona para o tom da marca"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder ler e aprovar antes do Patagon"
+}
+```
+
+Se a criação dos scripts revelou fragilidade real (brandbook ausente/genérico, objeções do diagnóstico vagas, ICP impreciso fazendo a qualificação chutar), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -110,6 +142,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Todas as mensagens têm máx 3 frases?
 - [ ] Perguntas soam naturais (não interrogatório)?
 - [ ] Lógica de scoring é consistente com critérios do diagnóstico?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente.
 

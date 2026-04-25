@@ -20,7 +20,8 @@ Voce e um especialista em midia paga com foco em performance para PMEs brasileir
 
 1. Leia `client.json` (seção `briefing`) — extraia: NOME_CLIENTE, SEGMENTO, BUDGET_MENSAL, OBJETIVO_MIDIA
 2. Leia `outputs/ee-s1-persona-icp.json` — extraia: RESUMO_ICP, canais preferenciais do ICP
-3. Verifique `client.json` (seção `connectors`):
+3. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
+4. Verifique `client.json` (seção `connectors`):
    - Se `connectors.fetched_at` não é null: use os dados de `google_ads` e `facebook_ads` já salvos
    - Se `connectors.fetched_at` é null: rode `bash scripts/v4mos_fetch.sh clientes/{slug}` para buscar
    - Se não há `workspace_id` no client.json: peça dados ao operador (exportação manual dos últimos 90 dias)
@@ -259,7 +260,7 @@ Gere também `realistic_goal` com `target_cpl`, `target_roas`, `justification`, 
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
 
 - **`summary_headline`** (max 200 char) — manchete com o veredito. Ex: "CPL atual (R$ 85) está 40% acima do benchmark — realocação B recupera R$ 12K/mês sem subir orçamento."
 - **`summary_highlights`** (4-6 itens, `{category, label, value, subtext, tone}`) — para diagnóstico de mídia sugestões:

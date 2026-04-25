@@ -19,7 +19,7 @@ Verifique se o operador tem as ferramentas necessárias:
 | GOG CLI | `gog --version` | `npm install -g @nicecode/gog` |
 | Vercel CLI | `vercel --version` | `npm install -g vercel` |
 | jq | `jq --version` | Mac: `brew install jq` / Linux: `apt install jq` / Windows: `choco install jq` |
-| gh (GitHub CLI) | `gh --version` | Mac: `brew install gh` / Linux: `apt install gh` / Windows: `choco install gh` |
+| rsync | `rsync --version` | Mac/Linux: já vem instalado · Windows: usar WSL ou Git Bash |
 
 Se alguma ferramenta estiver faltando, instrua a instalação. Se o operador não precisar de Vercel ou GOG agora, registre como pendente e continue.
 
@@ -64,7 +64,7 @@ Comandos principais:
   /ee-novo-cliente      → Cadastrar novo cliente (coleta credenciais V4MOS + briefing)
   /ee-continuar         → Retomar trabalho (panorama de clientes + próximo passo)
   /ee-duvida [pergunta] → Tirar dúvida sobre o sistema
-  /ee-feedback          → Reportar problema ou sugestão
+  /synch-hub [pasta]    → Aplicar versão nova baixada do Drive
 
 Fluxo de trabalho:
   1. Cadastre o cliente com /ee-novo-cliente

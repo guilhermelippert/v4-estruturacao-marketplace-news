@@ -2,7 +2,12 @@
 .credentials/
 .gstack/
 .DS_Store
-plugins/v4-estruturacao-ia/shared-templates/Downloads/
+
+# Claude Code — settings privados do operador (NUNCA commitar)
+.claude/settings.local.json
+
+# Caches e arquivos pesados de cliente
+shared-templates/Downloads/
 clientes/*/cache/
 clientes/*/assets/creatives/**/*.mp4
 clientes/*/assets/creatives/**/*.mov

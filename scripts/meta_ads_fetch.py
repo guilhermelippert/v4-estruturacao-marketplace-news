@@ -42,7 +42,7 @@ try:
     from playwright.async_api import async_playwright, TimeoutError as PWTimeout
 except ImportError:
     print("ERRO: playwright nao instalado. Rode:", file=sys.stderr)
-    print("  pip3 install -r plugins/v4-estruturacao-ia/scripts/requirements-meta.txt", file=sys.stderr)
+    print("  pip3 install -r scripts/requirements-meta.txt", file=sys.stderr)
     print("  python3 -m playwright install chromium", file=sys.stderr)
     sys.exit(2)
 

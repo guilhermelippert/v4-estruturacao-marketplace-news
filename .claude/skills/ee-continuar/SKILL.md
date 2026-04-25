@@ -28,11 +28,13 @@ CLIENTES ATIVOS
    Semana {N} · {X}/{Y} skills completas
    Status: {skill in_progress ou próxima pendente}
    Última decisão: "{texto}" ({data})
+   Base de conhecimento: {N} doc(s) · último: {data ou "nenhum"}
 
 2. {Nome do Cliente}
    Semana {N} · {X}/{Y} skills completas
    Status: Todas completas — pronto para exportar
    Última decisão: "{texto}" ({data})
+   Base de conhecimento: {N} doc(s) · último: {data ou "nenhum"}
 ```
 
 Calcule o progresso:
@@ -48,7 +50,7 @@ Pergunte: "Qual cliente quer trabalhar?"
 
 1. Leia `clientes/{slug}/client.json (progress)` — progresso completo
 2. Leia `clientes/{slug}/client.json (history)` — últimas 5 decisões
-3. Leia `dependency_graph.json` — do diretório raiz do plugin
+3. Leia `dependency_graph.json` — da raiz do repositório
 
 Determine o próximo passo, seguindo esta prioridade:
 
@@ -106,5 +108,6 @@ Quando o operador confirmar qual skill trabalhar:
 4. Se existe `client.json` (seção `connectors`), verifique a data em `fetched_at`:
    - Se tem mais de 7 dias: sugira refresh ("Dados V4MOS de {data}. Quer atualizar?")
    - Se o operador concordar, rode `bash scripts/v4mos_fetch.sh clientes/{slug}`
+5. Liste `clientes/{slug}/base-de-conhecimento/` — se houver arquivos, leia TODOS os `.md`. Esse conteúdo é o que o operador adicionou via `/ee-adicionar-base` e pode ter contexto crítico (reuniões recentes, mudanças de briefing, decisões verbais). Se algum doc é mais recente que `client.json.history` última entrada, sinalize ao operador: "Há conteúdo na base adicionado depois da última decisão registrada — quer revisar antes de seguir?".
 
 Inicie a skill no checkpoint indicado pelo client.json (progress).

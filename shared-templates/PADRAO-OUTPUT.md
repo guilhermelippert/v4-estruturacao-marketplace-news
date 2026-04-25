@@ -134,7 +134,7 @@ Em cada `SKILL.md`, incluir esta seção na geração:
 >
 > Identifique o **ponto de alavancagem** desta skill (o bloco que merece hero visual) e estruture-o com headline + contexto + razões numeradas + discussion anchor.
 >
-> Consulte `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md` para especificação completa.
+> Consulte `shared-templates/PADRAO-OUTPUT.md` para especificação completa.
 
 E na auto-validação:
 

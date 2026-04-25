@@ -40,6 +40,7 @@ Dentro da MESMA camada (ex: dois outputs da semana 2 se contradizendo), isso sim
 2. `outputs/*.json` — todos os outputs das skills da semana alvo e das semanas anteriores
 3. `consolidated.md` — narrativa consolidada atual (fonte para detectar gaps e redundâncias)
 4. `consolidated.html` — visualização consolidada atual (para checar se o portal vai renderizar corretamente após as mudanças)
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 ### Ordem de leitura — BOTTOM-UP
 
@@ -170,6 +171,37 @@ Atualizações originadas de `evolucao_estrategica[]` devem sempre:
 
 Agrupe por severidade: críticas primeiro. Se uma mesma correção afeta múltiplos arquivos, liste cada arquivo como entrada separada com mesmo `motivo`.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito da revisão. Específica, com dados reais (não "revisão concluída").
+  - Ex: "Semana {N} fechada com {NE} evoluções estratégicas e {ND} divergências factuais — ICP refinado de 35-50 para 28-42 muda toda a comunicação."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `maturidade`: nº de evoluções estratégicas mapeadas (mostra o quanto a visão amadureceu vs briefing)
+  - `risco`: nº de divergências factuais críticas que iam para o portal antes da revisão
+  - `oportunidade`: nº de gaps narrativos fechados (lacunas/transições/honestidade)
+  - `posicao`: % de atualizações aceitas vs propostas pelo operador (calibragem da skill)
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`)
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em revisão semanal, o ponto de alavancagem é o **desvio/sinal mais forte da semana** — a tendência crítica entre semanas (ou cross-camada) que merece a atenção do stakeholder antes de qualquer outra coisa: a evolução com maior `impacto_estrategico`, ou a divergência crítica que mudaria uma decisão. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Cliente vendia para mãe de classe média; o tráfego mostra tutora urbana premium — todo o funil precisa ser refeito')",
+  "context": "2-3 linhas explicando o cenário (qual evolução/divergência ancorou a semana)",
+  "numbered_reasons": ["(1) razão A", "(2) razão B", "(3) razão C"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder decidir nesta sessão"
+}
+```
+
+Se a análise revelou fragilidade real (evolução não aplicada por falta de evidência, divergência crítica que o operador rejeitou contra recomendação, ou gap narrativo que expõe contradição entre semanas), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -189,6 +221,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Todos os campos do schema preenchidos (ou com `null` + `unavailable_reason` no pai)?
 - [ ] Nenhuma string vazia (`""`) — substituí por `null` + reason quando o dado não existe?
 - [ ] Estimativas marcadas com `estimated: true` ou `[E]`?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente.
 
@@ -247,7 +283,7 @@ Após o operador decidir item a item:
 
 4. **OBRIGATÓRIO — regenere portal + consolidated**:
    ```bash
-   plugins/v4-estruturacao-ia/scripts/render_portal.sh clientes/{slug}
+   scripts/render_portal.sh clientes/{slug}
    ```
    Este passo garante que o consolidated fica atualizado após cada revisão. NÃO PULE.
 

@@ -161,6 +161,15 @@ Antes de iniciar uma skill, verifique `dependency_graph.json`. Se a skill depend
 - `ee-s5-scripts-sdr` — Scripts de qualificação WhatsApp
 - `ee-s5-sdr-ia-config` — Configuração Patagon + integração Kommo
 
+### Operacional / Sistema (não geram entregável)
+- `ee-onboarding` — Setup inicial da workspace do operador
+- `ee-novo-cliente` — Cadastra cliente, puxa V4MOS, roda briefing
+- `ee-continuar` — Retoma trabalho com cliente (panorama + próximo passo)
+- `ee-adicionar-base` — Adiciona conteúdo bruto à `base-de-conhecimento/` do cliente
+- `ee-revisao-semanal` — Pente-fino de fim de semana cruzando outputs
+- `ee-duvida` — Responde dúvidas sobre o sistema/skills
+- `synch-hub` — Sincroniza a workspace local com uma pasta de release nova baixada do Google Drive (rsync local→local), preservando `clientes/`, `.credentials/` e customizações
+
 ## Regras críticas
 
 - NUNCA gere output genérico. Todo output deve mencionar o cliente pelo nome e usar dados reais.

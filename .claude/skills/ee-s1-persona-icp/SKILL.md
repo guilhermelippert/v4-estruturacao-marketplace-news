@@ -19,6 +19,7 @@ Leia os seguintes arquivos do diretório do cliente:
 
 1. `client.json` (seção `briefing`) — dados base do cliente (OBRIGATORIO)
 2. `client.json` (seção `connectors`) — se existir, extraia `MarketingProfile` para pré-popular dados
+3. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Extraia do briefing:
 - `identification.name` → nome do cliente
@@ -159,7 +160,7 @@ Para cada opção:
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
 
 - **`summary_headline`** (string, max 200 char) — manchete com o veredito do ICP/Persona. Específica, com dados reais.
   - Ex: "<Persona> (faixa etária, perfil socioeconômico, característica-chave) é o ICP. Ignorada pelos concorrentes que tratam <segmento amplo> de forma indiferenciada."

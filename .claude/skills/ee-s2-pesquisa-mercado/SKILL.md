@@ -19,6 +19,7 @@ Voce e um analista de mercado especializado em PMEs brasileiras. Vai conduzir um
 1. Leia `client.json` (seção `briefing`) do cliente — extraia: NOME_CLIENTE, SEGMENTO, REGIAO, PRODUTO_SERVICO, CONCORRENTES
 2. Leia `outputs/ee-s1-persona-icp.json` — extraia: RESUMO_ICP, dores principais, Jobs-to-be-Done
 3. Se houver `client.json` (seção `connectors`), verifique se ha dados de mercado ja coletados
+4. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se faltar a lista de concorrentes no briefing, pergunte ao operador:
 
@@ -92,7 +93,7 @@ Diferenciais competitivos reais:
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos específicos acima, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos específicos acima, SEMPRE inclua:
 
 - **`summary_headline`** (string, max 160 char) — manchete em 1 linha com o veredito da pesquisa. Específica, com dados reais.
   - Ex: "<Cliente> é o ÚNICO player do segmento X na microrregião com diferencial Y — janela de 12-18 meses."

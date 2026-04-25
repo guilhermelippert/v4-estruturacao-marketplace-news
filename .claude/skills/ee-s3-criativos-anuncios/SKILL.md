@@ -27,6 +27,7 @@ Você é um diretor criativo especializado em performance marketing para PMEs br
 3. `outputs/ee-s3-identidade-visual.json` — paleta de cores, tipografia, estilo visual, conceito criativo
 4. `outputs/ee-s2-diagnostico-criativos.json` — análise dos criativos atuais, o que funciona/não funciona, recomendações
 5. `client.json` (seção `history`) — decisões anteriores
+6. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se alguma dependência faltar, avise o operador.
 
@@ -63,6 +64,31 @@ Para cada variação:
 
 Combinações de teste, métricas de sucesso (CTR > X%, CPC < R$ Y), prazo de teste (7 dias mínimo), critério de corte.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito desta skill. Específica, com dados reais (não "briefing criativo concluído"). Ex: "Hook de transformação antes/depois é a aposta principal — 3 das 5 variações exploram, alinhado à dor #1 do ICP."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill: `posicao` (nº de variações no pack, formato dominante 9:16/1:1), `competicao` (quantos concorrentes já usam o hook escolhido), `oportunidade` (hook inédito no segmento, dor não-endereçada virando hipótese), `risco` (variação mais arriscada e por quê — ex: tom muito agressivo). Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em ee-s3-criativos-anuncios, o ponto de alavancagem é o **conceito criativo dominante** — a hipótese visual mais forte para teste, aquela que se vencer no A/B muda o CPA do pack inteiro. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Hook \"antes/depois real de 30 dias\" é a aposta — testa a tese de prova social acima de promessa')",
+  "context": "2-3 linhas explicando o cenário (qual hook/conceito, por que ele captura a dor #1 do ICP, e o que ele desbanca)",
+  "numbered_reasons": ["(1) razão A (ex: ICP duvida de promessa, precisa ver resultado)", "(2) razão B (ex: nenhum concorrente usa este formato)", "(3) razão C (ex: format 9:16 + texto mínimo bate benchmark de retenção)"],
+  "discussion_anchor": "Por que este é o conceito que o operador deve defender com o cliente — se cair, o pack todo perde leverage"
+}
+```
+
+Se a análise revelou fragilidade real (faltam ativos visuais reais do cliente para testar prova social, hook depende de dado que o cliente ainda não consegue medir, ou todas as variações compartilham mesma raiz e isso reduz aprendizado do A/B), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -78,6 +104,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Hooks são específicos para o ICP (não genéricos)?
 - [ ] Conceitos visuais são factíveis no Midjourney/Ideogram?
 - [ ] Cada variação testa uma hipótese DIFERENTE (não variações do mesmo)?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

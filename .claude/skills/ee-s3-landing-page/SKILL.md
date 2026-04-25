@@ -28,6 +28,7 @@ Você é um copywriter especializado em landing pages de conversão para PMEs br
 4. `outputs/ee-s2-diagnostico-cro.json` — análise de conversão, problemas identificados, wireframe sugerido
 5. `outputs/ee-s3-identidade-visual.json` — se existir, usar paleta e tipografia
 6. `client.json` (seção `history`) — decisões anteriores
+7. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se brandbook ou posicionamento não existirem, avise e sugira rodar antes.
 
@@ -71,6 +72,37 @@ npm install && npm run dev  # teste local
 vercel --yes --prod          # deploy
 ```
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com a hipótese de conversão central da LP. Específica, com dados reais (não "landing page criada").
+  - Ex: "LP de {NOME_CLIENTE} aposta em {ângulo do hero} para converter {persona} via WhatsApp — diferencial: {PUV em 1 frase}."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `posicao`: ângulo do hero (funcional / emocional / social) e nº de palavras na headline principal
+  - `oportunidade`: nº de objeções tratadas no FAQ vs. objeções reais do ICP
+  - `risco`: tempo estimado de carregamento / PageSpeed alvo, ou ausência de prova social real
+  - `janela`: nº de CTAs até o WhatsApp e quantos cliques até a conversão
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em landing-page, o ponto de alavancagem é a **hipótese de conversão primária do hero (headline + CTA principal)** — é onde a LP ganha ou perde a conversão antes do scroll. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'O hero promete \"{benefício específico}\" porque é a única promessa que {concorrente} não consegue fazer')",
+  "context": "2-3 linhas explicando por que esse hero + CTA é a aposta certa para o ICP do cliente",
+  "numbered_reasons": ["(1) razão A (ex: dor mais aguda do ICP)", "(2) razão B (ex: PUV diferenciada)", "(3) razão C (ex: CTA WhatsApp reduz fricção)"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder decidir antes do deploy"
+}
+```
+
+Se a análise revelou fragilidade real (ausência de depoimentos reais, PUV fraca/genérica, ICP que não converte por LP frio), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -86,6 +118,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Headline do hero é baseada na PUV (não genérica)?
 - [ ] FAQ responde as 5 objeções reais do ICP?
 - [ ] Código é mobile-first e PageSpeed-friendly?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

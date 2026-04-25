@@ -23,6 +23,7 @@ Voce e um brand strategist senior especializado em posicionamento para PMEs bras
 2. Leia `outputs/ee-s1-persona-icp.json` — extraia: RESUMO_ICP, dores, desejos, linguagem, Jobs-to-be-Done
 3. Leia `outputs/ee-s2-pesquisa-mercado.json` — extraia: DIFERENCIAIS_REAIS, POSICIONAMENTOS_CONCORRENTES, mapa_competitivo, oportunidade_inexplorada
 4. Leia `outputs/ee-s1-swot.json` — extraia: RESUMO_SWOT (forcas + oportunidades prioritarias)
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se algum input critico estiver faltando, alerte o operador e sugira completar a dependencia primeiro.
 
@@ -81,7 +82,7 @@ Para cada: tom + justificativa + melhor uso (site, assinatura, anúncios).
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
 
 - **`summary_headline`** (max 200 char) — manchete com o veredito do posicionamento. Ex: "<Cliente> ocupa 'Especialista Premium em X' — território único na microrregião com janela de 12-18 meses".
 - **`summary_highlights`** (4-6 itens, `{category, label, value, subtext, tone}`) — sugestões:

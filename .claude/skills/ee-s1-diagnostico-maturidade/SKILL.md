@@ -44,6 +44,9 @@ Leia `clientes/{slug}/client.json (briefing)`. Extraia:
 - `digital_situation` → situação digital declarada pelo cliente
 - `accesses` → quais acessos o operador já tem
 
+### Base de conhecimento do operador
+Leia `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
+
 ---
 
 ## Geração
@@ -112,7 +115,7 @@ Compare o score do cliente com a média do setor (use `references/scoring-framew
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
 
 - **`summary_headline`** (max 200 char) — manchete com o veredito. Ex: "<Cliente> tem 5.2/10 de maturidade digital — Mídia e CRM são os pilares que mais travam crescimento."
 - **`summary_highlights`** (4-6 itens, `{category, label, value, subtext, tone}`) — para maturidade sugestões:

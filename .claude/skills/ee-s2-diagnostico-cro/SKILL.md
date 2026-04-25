@@ -23,6 +23,7 @@ Voce e um especialista em CRO com experiencia em PMEs brasileiras. Vai analisar 
 2. Leia `outputs/ee-s1-persona-icp.json` — extraia: RESUMO_ICP, dores, linguagem, canal preferencial
 3. Leia `outputs/ee-s2-posicionamento.json` — extraia: PUV, mensagem topo/fundo de funil, tom de comunicacao
 4. Se houver `outputs/ee-s2-diagnostico-midia.json`, carregue taxa de conversao e bounce rate
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 ## Fluxo obrigatório (ordem fixa, sem pular etapas)
 
@@ -44,7 +45,7 @@ Verifique `client.json.page_audit.fetched_at`:
 
 **Comando:**
 ```bash
-bash plugins/v4-estruturacao-ia/scripts/page_audit.sh clientes/{slug} {URL}
+bash scripts/page_audit.sh clientes/{slug} {URL}
 ```
 
 O script:
@@ -57,7 +58,7 @@ O script:
 - Criar projeto no Google Cloud Console → habilitar PageSpeed Insights API → gerar API Key
 - Copiar `.credentials/google.json.example` → `.credentials/google.json` → colar a key
 - 1 key serve para todos os clientes (cota 25k queries/dia, 2 queries por audit)
-- `pip3 install --user -r plugins/v4-estruturacao-ia/scripts/requirements.txt` (requests, beautifulsoup4, lxml)
+- `pip3 install --user -r scripts/requirements.txt` (requests, beautifulsoup4, lxml)
 
 ### Passo 2 — Audit PROFUNDO (Playwright)
 
@@ -75,7 +76,7 @@ Verifique `client.json.page_audit_deep.fetched_at`:
 
 **Comando:**
 ```bash
-bash plugins/v4-estruturacao-ia/scripts/page_audit_deep.sh clientes/{slug} {URL}
+bash scripts/page_audit_deep.sh clientes/{slug} {URL}
 ```
 
 O script:
@@ -88,7 +89,7 @@ O script:
 7. Condensa summary em `client.json.page_audit_deep`
 
 **Setup inicial (uma vez por ambiente):**
-- `pip3 install --user -r plugins/v4-estruturacao-ia/scripts/requirements-deep.txt` (playwright, pyyaml)
+- `pip3 install --user -r scripts/requirements-deep.txt` (playwright, pyyaml)
 - `python3 -m playwright install chromium` (~200MB, uma vez por máquina)
 - Tempo total: ~60-90s por URL
 
@@ -208,6 +209,37 @@ Para cada hipótese P1, detalhe: versão atual, versão proposta, métrica de su
 
 Estrutura recomendada para a nova LP (seção por seção): Hero, Problema/Dor, Solução, Como Funciona, Prova Social, FAQ, CTA Final. Para cada: conteúdo, copy sugerida, formato. Elementos transversais: barra de confiança, WhatsApp flutuante, exit intent popup.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do diagnóstico de CRO. Específica, com dados reais (não "análise concluída").
+  - Ex: "LP do {NOME_CLIENTE} perde ~{X}% de conversão no LCP mobile {Y}s + form de {N} campos sem consent — hero não responde 'pra quem' e CTA fica abaixo da dobra."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `maturidade`: PageSpeed mobile/desktop, score de confiança X/10, status LGPD
+  - `risco`: LCP mobile (s), formulário com nº de campos vs benchmark, red flags de tagueamento (GA4 ausente, Pixel duplicado)
+  - `oportunidade`: queda estimada de conversão recuperável (com base em LCP/UX), ganho estimado por hipótese P1
+  - `posicao`: nº de seções críticas presentes vs faltando no funil da LP
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`)
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em diagnóstico de CRO, o ponto de alavancagem é a **maior fricção/vazamento do funil com a hipótese de teste mais alavancada** — o ponto único onde o visitante mais sai (LCP catastrófico, form impossível, hero sem PUV, ausência de prova social no momento da decisão) e a hipótese P1 que tem maior impacto × menor dificuldade. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'LCP mobile de 5.8s mata 30% antes do hero carregar — otimizar imagem hero entrega +18% sem mexer em copy')",
+  "context": "2-3 linhas explicando o vazamento e a evidência (PSI + observação visual)",
+  "numbered_reasons": ["(1) razão A", "(2) razão B", "(3) razão C"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder decidir investir antes de qualquer rebrand"
+}
+```
+
+Se a análise revelou fragilidade real (site sem GA4/Pixel — não há como medir o teste; LGPD non_compliant com risco ANPD; cliente em plataforma engessada que impede a hipótese), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -229,6 +261,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] `tracking_stack`, `events_fired`, `quality_flags`, `cro_elements_deep`, `compliance_lgpd` preenchidos do page_audit_deep?
 - [ ] `setup_diagnosis` é específico (cita os IDs reais GTM-/AW-/G-, não genérico)?
 - [ ] Hipóteses P1 incluem pelo menos 1 ligada a tagueamento/compliance se houver red flags críticos (ex: "Instalar GA4", "Adicionar CMP")?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

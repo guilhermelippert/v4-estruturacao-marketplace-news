@@ -26,6 +26,7 @@ Você é um especialista em planejamento de mídia paga para PMEs brasileiras. V
 3. `outputs/ee-s1-persona-icp.json` — ICP, canais preferidos
 4. `outputs/ee-s2-posicionamento.json` — PUV, diferenciais
 5. `client.json` (seção `history`) — decisões anteriores
+6. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Consulte `references/benchmarks-forecast.md` para benchmarks de CPL/ROAS por segmento.
 
@@ -83,6 +84,31 @@ gog sheets create --title "Forecast Mídia - {NOME_CLIENTE}" --no-input
 ```
 5 abas: Modelagem Financeira, Distribuição, Cronograma 90 Dias, Alertas/Critérios, Disclaimer/Premissas.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do forecast. Específica, com dados reais (não "forecast pronto"). Ex: "R$ X mil em 3 meses, ROAS 3.2x realista — recomenda 60% Meta / 40% Google e cortar topo de funil em 30%."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill: `posicao` (budget total, ROAS realista projetado), `oportunidade` (canal/funil onde a realocação rende mais leads, leads incrementais por mês), `risco` (CPL acima do benchmark, dependência de criativo, sazonalidade), `janela` (mês em que o cliente atinge break-even ou começa a escalar). Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em ee-s3-forecast-midia, o ponto de alavancagem é a **maior reallocação de canal/funil** — a aposta de orçamento mais alavancada (ex: "tirar 30% de Meta topo e mover para Google Search fundo, porque é onde o ICP busca com intenção de compra"). É a decisão financeira que mais muda o ROAS dos 3 meses. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Move R$ 6k/mês de Meta-topo para Google Search-fundo — ICP compra por intenção, não impacto')",
+  "context": "2-3 linhas explicando o cenário (qual é a realocação proposta, por que a alocação atual está errada e o que muda com a nova)",
+  "numbered_reasons": ["(1) razão A (ex: ICP busca por solução, não descobre por anúncio)", "(2) razão B (ex: CPL Google Search é metade do Meta no histórico)", "(3) razão C (ex: ticket alto justifica fundo de funil mais caro)"],
+  "discussion_anchor": "Por que esta é a decisão de orçamento que o cliente precisa aprovar — se diluir, o forecast inteiro perde a tese"
+}
+```
+
+Se a análise revelou fragilidade real (budget abaixo do mínimo viável para 2 plataformas, dados históricos do V4MOS insuficientes para calibrar CPL, ou ramp-up exige paciência que o cliente não tem), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -98,6 +124,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Premissas têm fonte (não "números mágicos")?
 - [ ] Cenário pessimista é realista (não assustador demais)?
 - [ ] Disclaimer é honesto sobre variáveis de risco?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

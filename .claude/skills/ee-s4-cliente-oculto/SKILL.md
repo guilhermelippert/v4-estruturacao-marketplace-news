@@ -20,6 +20,7 @@ Voce e um especialista em avaliacao de experiencia de compra e mystery shopping.
 2. `outputs/ee-s1-persona-icp.json` — RESUMO_ICP, perfil demografico, comportamento
 3. `outputs/ee-s4-diagnostico-comercial.json` — objecoes mapeadas, gargalos, SLA
 4. `client.json` (seção `connectors`) — dados adicionais de canais
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Confirme com o operador:
 
@@ -94,6 +95,37 @@ Para cada: nota 0-10 + observação + evidência (trecho da conversa).
 - Taxa de qualificação: de {atual}% para {projeção}%
 - Impacto financeiro: +R${valor}/mês
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do mystery shopping. Específica, com dados reais (não "simulação concluída").
+  - Ex: "Atendimento de {NOME_CLIENTE} marcou {X}/10 — fricção crítica em {estágio do funil} ({tempo de resposta} / {falha-chave})."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `risco`: tempo de primeira resposta vs. SLA (ex: "37min vs. meta <5min") e nota da etapa mais frágil
+  - `oportunidade`: ganho projetado com SDR IA no critério mais fraco (ex: tempo de resposta, follow-up)
+  - `maturidade`: nota geral 0-10 e quantos dos 7 critérios passaram do limiar 7+
+  - `posicao`: estágio do funil mais vulnerável (abordagem / objeção / CTA / follow-up)
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em cliente-oculto, o ponto de alavancagem é o **estágio mais exposto do funil de vendas — a fricção pior identificada na simulação**. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'A venda morre no follow-up — após \"vou pensar\", o time some por 4 dias')",
+  "context": "2-3 linhas explicando onde, exatamente, a conversa quebrou e por que esse é o ponto de maior vazamento",
+  "numbered_reasons": ["(1) evidência direta da conversa (citação)", "(2) impacto no funil (% provável de perda)", "(3) por que o SDR IA resolve isso especificamente"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder decidir antes de avançar para scripts/Patagon"
+}
+```
+
+Se a simulação revelou fragilidade real (vendedor sem conhecimento do produto, tom desalinhado com a marca, descumprimento total de SLA), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -103,6 +135,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Perfil é realista (time não perceberá que é teste)?
 - [ ] Critérios de avaliação são justos e baseados em evidência?
 - [ ] Impacto do SDR IA é realista (não exagerado)?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

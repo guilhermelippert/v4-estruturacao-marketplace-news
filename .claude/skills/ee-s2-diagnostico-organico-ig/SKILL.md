@@ -40,6 +40,7 @@ Nunca deixe o operador decidir manualmente a menos que a regra falhe — padrao 
 2. Leia `outputs/ee-s1-persona-icp.json` — extraia: RESUMO_ICP, dores, linguagem
 3. Leia `outputs/ee-s2-posicionamento.json` — extraia: PUV, tagline, territorio, tom
 4. Leia `outputs/ee-s2-pesquisa-mercado.json` — extraia TOP 2 competitors por `digital_score`
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se faltar o @handle do cliente no briefing, pergunte:
 
@@ -48,7 +49,7 @@ Se faltar o @handle do cliente no briefing, pergunte:
 ## Execucao
 
 ```bash
-bash plugins/v4-estruturacao-ia/scripts/ig_organic_audit.sh clientes/{slug}
+bash scripts/ig_organic_audit.sh clientes/{slug}
 ```
 
 O script:
@@ -98,6 +99,37 @@ Checagem rapida de aspect ratio, uso de texto em imagem, safe zones de Reels. Us
 ### `next_actions`
 Lista priorizada de 5-8 acoes (o que mudar, qual formato testar, qual tipo de conteudo replicar). Cada uma com impacto estimado + facilidade.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do diagnóstico orgânico. Específica, com dados reais (não "análise concluída").
+  - Ex: "Cliente posta {X}% em Reels vs {Y}% dos top concorrentes — gap temático em '{tema}' explica {Z}x menor engagement_proxy nos últimos 90d."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `competicao`: engagement_proxy do cliente vs média top 2 concorrentes; followers gap
+  - `posicao`: cadência (posts/semana) do cliente vs concorrentes; mix de formato (Reels/Carrossel/Feed)
+  - `oportunidade`: nº de padrões temáticos missing acionáveis (whitespace) detectados
+  - `risco`: % de posts do cliente abaixo da mediana (bottom_posts) e padrão dominante de quebra
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`)
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em diagnóstico orgânico IG, o ponto de alavancagem é o **gap de conteúdo orgânico vs concorrentes — o whitespace temático**: o tema/formato que os concorrentes top usam consistentemente, ressoa com o ICP, e o cliente NÃO publica. É o ponto único onde 1 mudança de pauta editorial destrava engajamento. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Concorrentes ganham com Reels de bastidores; cliente só posta produto — replicar 2 Reels/semana fecha o gap')",
+  "context": "2-3 linhas explicando o whitespace e a evidência (quantos posts dos competitors usam, engajamento médio)",
+  "numbered_reasons": ["(1) razão A", "(2) razão B", "(3) razão C"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder priorizar antes de pensar em mídia paga"
+}
+```
+
+Se a análise revelou fragilidade real (cliente sem capacidade interna de gravar Reels, conta sem volume mínimo para inferência confiável, concorrentes usando estratégia que o cliente não pode replicar por restrição de produto/regulação), inclua `honesty_alert` explicando.
+
 ## Auto-validacao
 
 - [ ] Mencionou o cliente pelo nome?
@@ -108,6 +140,10 @@ Lista priorizada de 5-8 acoes (o que mudar, qual formato testar, qual tipo de co
 - [ ] Consistente com ICP e posicionamento?
 - [ ] Padroes missing sao acionaveis (nao "melhorar conteudo")?
 - [ ] next_actions sao especificos?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente.
 
@@ -124,7 +160,7 @@ Apresente o output COMPLETO ao operador.
 
 1. Salve `clientes/{slug}/outputs/ee-s2-diagnostico-organico-ig.json` (com `summary` no topo)
 2. Atualize `client.json`: progress.skills → completed, version++, history[]
-3. Execute `bash plugins/v4-estruturacao-ia/scripts/render_portal.sh clientes/{slug}`
+3. Execute `bash scripts/render_portal.sh clientes/{slug}`
 4. Sugira proxima skill:
    - "Diagnostico organico IG concluido. Cliente: {followers} seguidores, {posts_90d} posts/90d. Top formato do cliente: {formato}. Gaps identificados: {numero}."
    - "Este diagnostico alimenta: /ee-s3-criativos-anuncios (padroes que funcionam para o ICP no organico)"

@@ -21,6 +21,7 @@ Leia os seguintes arquivos do diretório do cliente:
 2. `outputs/ee-s1-diagnostico-maturidade.json` — scores e análise de maturidade (OBRIGATÓRIO — é dependência)
 3. `client.json` (seção `connectors`) — dados V4MOS se disponíveis
 4. `client.json` (seção `history`) — decisões anteriores relevantes
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Extraia do briefing:
 - `identification.name` → nome do cliente
@@ -146,7 +147,7 @@ Ordene as ações por risk_adjusted_score (maior primeiro).
 
 ### Estrutura visual (obrigatória)
 
-Siga o padrão canônico de `plugins/v4-estruturacao-ia/shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
 
 - **`summary_headline`** (max 200 char) — manchete com o veredito da SWOT. Ex: "<Cliente> tem know-how raro (diferencial X), mas mídia zerada — janela SO de 12 meses antes de concorrente regional se aproximar."
 - **`summary_highlights`** (4-6 itens, `{category, label, value, subtext, tone}`) — para SWOT sugestões:

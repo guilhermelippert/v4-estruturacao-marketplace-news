@@ -21,6 +21,7 @@ Você é um diretor de arte com 15 anos de experiência em branding para PMEs br
 1. `client.json` (seção `briefing`) — nome, segmento, concorrentes
 2. `outputs/ee-s2-posicionamento.json` — PUV, posicionamento, território de marca, tom de voz
 3. `client.json` (seção `history`) — decisões anteriores relevantes
+4. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se algum desses arquivos não existir, avise o operador e sugira rodar as dependências primeiro.
 
@@ -70,6 +71,31 @@ Para cada prompt:
 ### Do's and Don'ts
 5 regras de "faça" e 5 de "não faça" para aplicação da marca.
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito da identidade. Específica, com dados reais (não "identidade criada"). Ex: "Território {nome} (minimalista geométrico em paleta {cor}) — escolhido contra a opção tipográfica artesanal por bater na percepção de {atributo} do PUV."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill: `posicao` (tom do conceito vs tom dos concorrentes, nº de cores na paleta), `competicao` (quantos concorrentes usam paleta semelhante, território visual já saturado ou aberto), `oportunidade` (atributo do posicionamento que ninguém comunica visualmente, espaço cromático livre no segmento), `risco` (legibilidade em miniatura/favicon, dependência de ativo gráfico difícil de produzir). Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`).
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em ee-s3-identidade-visual, o ponto de alavancagem é o **território visual escolhido** — a tensão entre as 3 direções de logo/conceito e o motivo pelo qual UMA delas ganha. Não é "qual é mais bonito"; é qual território comunica o posicionamento aprovado e diferencia do concorrente. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Direção minimalista geométrica vence — comunica {atributo do PUV} e nenhum concorrente ocupa esse território')",
+  "context": "2-3 linhas explicando o cenário (qual era a tensão entre as 3 direções, e por que essa específica vence)",
+  "numbered_reasons": ["(1) razão A (ex: bate no atributo X do posicionamento)", "(2) razão B (ex: território visual aberto no segmento)", "(3) razão C (ex: legível em miniatura, sobrevive em WhatsApp/favicon)"],
+  "discussion_anchor": "Por que esta é a decisão de marca que o cliente precisa entender — escolher mal aqui custa caro pra reverter depois"
+}
+```
+
+Se a análise revelou fragilidade real (cliente tem apego emocional a uma direção que não bate com o posicionamento, paleta escolhida tem baixo contraste/acessibilidade, ou nenhuma direção sobrevive bem em miniatura), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -85,6 +111,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] Paleta tem justificativa estratégica por cor (não apenas estética)?
 - [ ] Tipografia usa fontes gratuitas acessíveis (Google Fonts)?
 - [ ] Prompts Midjourney incluem cores hex e parâmetros corretos?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

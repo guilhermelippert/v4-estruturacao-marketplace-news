@@ -24,6 +24,7 @@ Você é um brand strategist e copywriter sênior com experiência em branding p
 2. `outputs/ee-s2-posicionamento.json` — PUV, posicionamento, território de marca, tom de voz, diferenciais
 3. `outputs/ee-s1-persona-icp.json` — ICP, persona, Jobs-to-be-Done, dores, objeções
 4. `client.json` (seção `history`) — decisões anteriores
+5. `clientes/{slug}/base-de-conhecimento/*.md` (se existirem) — conteúdo bruto adicionado pelo operador via `/ee-adicionar-base` (transcrições de reunião, emails, anotações, docs do cliente). Liste com `ls clientes/{slug}/base-de-conhecimento/` e leia TODOS os `.md` encontrados. Esse conteúdo é fonte primária — pode contradizer, enriquecer ou substituir dados do briefing. Se houver conflito (ex: briefing diz X, transcrição diz Y), prefira o conteúdo da base de conhecimento e sinalize ao operador.
 
 Se algum desses arquivos não existir, avise o operador e sugira rodar as dependências primeiro.
 
@@ -80,6 +81,37 @@ Formato: "Adjetivo (não o oposto negativo)" com 1 parágrafo explicando como se
 - Palavras que evitamos (10-15) com substitutas
 - Como chamamos nossos clientes e nosso produto/serviço
 
+### Estrutura visual (obrigatória)
+
+Siga o padrão canônico de `shared-templates/PADRAO-OUTPUT.md`. Além dos campos acima, SEMPRE inclua:
+
+- **`summary_headline`** (string, max 200 char) — manchete em 1 linha com o veredito do brandbook. Específica, com dados reais (não "brandbook concluído").
+  - Ex: "{NOME_CLIENTE} fala com '{persona}' em tom {adj1}+{adj2} — narrativa central: '{frase-tensão}', tradução verbal de '{PUV}'."
+
+- **`summary_highlights`** (4-6 itens) — KPIs visuais. Sugestões de categorias para esta skill:
+  - `posicao`: tom de voz em 4 adjetivos (chip visual); "para quem somos" vs "não somos"
+  - `oportunidade`: quantidade de headlines/CTAs no banco de copy prontas para uso (topo/autoridade/sales)
+  - `maturidade`: nível de unicidade do "por que existimos" (especifico vs genérico) e da promessa
+  - `risco`: nº de palavras no `never_use` (anti-vocabulário) — sinais de jargão atual a corrigir
+  - Cada item: `{category, label, value, subtext, tone}` (tons: `green|yellow|red|blue|gray`)
+
+- **`summary_key_findings`** (3-5 itens) — achados categorizados (`vantagem | contexto | ameaca | acao`). Cubra pelo menos 3 dos 4 tipos.
+
+### Ponto de alavancagem
+
+Em brandbook, o ponto de alavancagem é a **tensão narrativa central — o triângulo {propósito × promessa × tom}**: a frase única que prende a marca em uma posição específica e gera todas as decisões de copy. É o que o time inteiro precisa internalizar para falar consistente em qualquer canal. Estruture como:
+
+```json
+"key_insight": {
+  "headline": "Frase-manchete (ex: 'Não vendemos pet shop, vendemos paz pra quem trata pet como filho — falamos como veterinário-amigo, não como atendente')",
+  "context": "2-3 linhas conectando propósito × promessa × tom de voz",
+  "numbered_reasons": ["(1) razão A", "(2) razão B", "(3) razão C"],
+  "discussion_anchor": "Por que este é o ponto para o stakeholder validar antes de gerar copy/criativos"
+}
+```
+
+Se a análise revelou fragilidade real (propósito copiado de concorrentes, promessa que o operacional não entrega, tom contraditório com o ICP/canal preferencial), inclua `honesty_alert` explicando.
+
 ## Auto-validação
 
 Antes de mostrar ao operador, verifique:
@@ -95,6 +127,10 @@ Antes de mostrar ao operador, verifique:
 - [ ] "Por que existimos" é específico (não serve para outra empresa)?
 - [ ] Tom de voz se manifesta nas headlines geradas (consistência)?
 - [ ] Headlines de topo NÃO mencionam produto (só problema)?
+- [ ] Tem `summary_headline` específico (não "análise concluída")?
+- [ ] `summary_highlights` tem 4-6 itens com categorias e tons válidos?
+- [ ] `summary_key_findings` cobre pelo menos 3 dos 4 tipos (vantagem/contexto/ameaça/ação)?
+- [ ] Identificou `key_insight` para ancorar conversa com stakeholder? Se há fragilidade, incluiu `honesty_alert`?
 
 Se falhou → regenere silenciosamente. Não avise o operador.
 

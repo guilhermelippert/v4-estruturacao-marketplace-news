@@ -1,5 +1,7 @@
 # V4 Estruturação IA — Marketplace Implementation Plan
 
+> ⚠️ **DOCUMENTO HISTÓRICO — paths defasados.** Este plano descreve a arquitetura original em formato Claude Code plugin marketplace (`plugins/v4-estruturacao-ia/...`). O repositório foi reorganizado: skills agora vivem em [.claude/skills/](../.claude/skills/) (mirror em [.agents/skills/](../.agents/skills/)), scripts em [scripts/](../scripts/), templates em [shared-templates/](../shared-templates/). Para a estrutura atual, leia [AGENTS.md](../AGENTS.md) e [CLAUDE.md](../CLAUDE.md). Os caminhos `plugins/v4-estruturacao-ia/...` abaixo são preservados como registro histórico — **não usar para implementação atual**.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Create a Claude Code plugin marketplace (`v4-estruturacao-marketplace`) that transforms 21 manual marketing strategy squads into interactive, checkpoint-driven skills with V4MOS API integration, structured outputs, and automated state management.
